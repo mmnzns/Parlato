@@ -16,21 +16,22 @@ pub struct OpenRouterProvider;
 
 // Parlato : slugs verifies sur openrouter.ai/api/v1/models (2026-09).
 // L'ancien anthropic/claude-sonnet-4-6 n'existait pas (le slug utilise des points).
+// 2026-12-30 : Sonnet / Opus 5.6, 6.2 Sol et Mistral Large 4 ajoutes ; les
+// modeles remplaces, 3.8 Flash, 3.1 Pro Preview et Llama 4 Maverick sortent
+// de la liste (un choix deja enregistre reste utilisable).
 const MODELS: &[&str] = &[
     "openai/gpt-oss-120b",
-    "anthropic/claude-sonnet-5.5",
-    "anthropic/claude-opus-5.5",
     "anthropic/claude-haiku-5.5",
-    "openai/gpt-6-sol",
+    "anthropic/claude-sonnet-5.6",
+    "anthropic/claude-opus-5.6",
     "openai/gpt-6-luna",
     "openai/gpt-6.1-terra",
-    "google/gemini-3.8-flash",
+    "openai/gpt-6.2-sol",
     "google/gemini-4-hydrogen",
-    "google/gemini-3.1-pro-preview",
+    "mistralai/mistral-large-4-0",
     "deepseek/deepseek-v4.1-flash",
     "qwen/qwen3.8-flash",
     "x-ai/grok-4.7",
-    "meta-llama/llama-4-maverick",
 ];
 
 #[async_trait]

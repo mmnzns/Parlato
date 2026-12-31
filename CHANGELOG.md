@@ -10,8 +10,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Changed
 - Cloud AI model lists updated: Claude Sonnet 5.6 and Opus 5.6, GPT-6.2 Sol,
   GPT-6.3 Astra, Gemini Helium and Mistral Large 4 added. Older Claude, GPT
-  and Gemini models left the lists; if you had one selected, your choice stays
-  and you can switch models on the AI page.
+  and Gemini models left the lists, on OpenRouter too, along with Llama 4
+  Maverick; if you had one selected, your choice stays and you can switch
+  models on the AI page.
 - Soniox speech models moved to V6, because Soniox is removing V5 on
   2027-02-01. If you were using V5, you are switched to V6 automatically,
   in your settings and your Power modes.
