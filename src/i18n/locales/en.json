@@ -1081,10 +1081,10 @@
     "voxtral_mini_transcribe_realtime_2602": {
       "notes": "Transcribes while you speak, so the text is ready when you stop."
     },
-    "stt_async_v5": {
+    "stt_async_v6": {
       "notes": "Transcribes once you finish speaking. 60 languages."
     },
-    "stt_rt_v5": {
+    "stt_rt_v6": {
       "notes": "Transcribes word by word while you speak, so the text is ready when you stop."
     },
     "speechmatics_enhanced": {

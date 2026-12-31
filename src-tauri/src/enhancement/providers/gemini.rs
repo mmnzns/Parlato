@@ -18,13 +18,13 @@ pub struct GeminiProvider;
 // utilisateurs), d'apres ai.google.dev/gemini-api/docs/models (2026-09).
 // 2026-10-15 : 3.7 Flash et 3.5 Flash retires (deprecies le 2026-10-08,
 // Google redirige les requetes vers un modele plus recent).
+// 2026-12-30 : Helium ajoute ; 3.6 Flash, 3.1 Pro Preview et 3.1 Flash-Lite
+// sortent de la liste.
 const MODELS: &[&str] = &[
     "gemini-4-hydrogen",
+    "gemini-helium",
     "gemini-3.8-flash",
-    "gemini-3.6-flash",
     "gemini-3.5-flash-lite",
-    "gemini-3.1-pro-preview",
-    "gemini-3.1-flash-lite",
 ];
 
 #[async_trait]

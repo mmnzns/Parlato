@@ -1081,10 +1081,10 @@
     "voxtral_mini_transcribe_realtime_2602": {
       "notes": "Transcrit pendant que vous parlez : le texte est prêt dès que vous arrêtez."
     },
-    "stt_async_v5": {
+    "stt_async_v6": {
       "notes": "Transcrit une fois que vous avez fini de parler. 60 langues."
     },
-    "stt_rt_v5": {
+    "stt_rt_v6": {
       "notes": "Transcrit mot par mot pendant que vous parlez : le texte est prêt dès que vous arrêtez."
     },
     "speechmatics_enhanced": {

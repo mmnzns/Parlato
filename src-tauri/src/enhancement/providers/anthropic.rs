@@ -13,7 +13,8 @@
 //     "system": system_prompt,
 //     "messages": [{"role": "user", "content": user_message}],
 //     "max_tokens": 4096,
-//     "temperature": f32
+//     "temperature": f32,
+//     ["output_config": {"effort": "low"}]
 //   }
 // Response : { "content": [{"type":"text","text": "..."}], ... }
 
@@ -32,15 +33,36 @@ pub struct AnthropicProvider;
 // overview, 2026-09). Haiku 5.5 remplace Haiku 4.5 (retraite annoncee au
 // plus tot le 2026-10-15 ; Parla 517837b fait de meme). Un identifiant
 // plus ancien reste possible via "identifiant personnalise".
+// 2026-12-30 : Sonnet 5.6 et Opus 5.6 remplacent les 5.5.
 const MODELS: &[&str] = &[
     "claude-haiku-5-5",
-    "claude-sonnet-5-5",
-    "claude-opus-5-5",
+    "claude-sonnet-5-6",
+    "claude-opus-5-6",
     "claude-fable-5-2",
 ];
 
 const ANTHROPIC_VERSION: &str = "2023-06-01";
 const DEFAULT_MAX_TOKENS: u32 = 4096;
+
+/// Corps de la requete Messages. Parlato : aucun bloc "thinking" n'est
+/// envoye (Sonnet / Opus 5.6 repondent 400 a `{type: disabled}`).
+fn request_body(req: &EnhancementRequest) -> Value {
+    let mut body = json!({
+        "model": req.model,
+        "system": req.system_prompt,
+        "messages": [{"role": "user", "content": req.user_message}],
+        "max_tokens": DEFAULT_MAX_TOKENS,
+    });
+    // Parlato : les Claude recents refusent toute temperature non par
+    // defaut (400) ; service::temperature_for renvoie alors None.
+    if let Some(temperature) = req.temperature {
+        body["temperature"] = json!(temperature);
+    }
+    if let Some(effort) = req.reasoning.effort.as_ref() {
+        body["output_config"] = json!({ "effort": effort });
+    }
+    body
+}
 
 #[async_trait]
 impl LLMProvider for AnthropicProvider {
@@ -77,17 +99,7 @@ impl LLMProvider for AnthropicProvider {
         api_key: &str,
         req: &EnhancementRequest,
     ) -> Result<EnhancementResponse> {
-        let mut body = json!({
-            "model": req.model,
-            "system": req.system_prompt,
-            "messages": [{"role": "user", "content": req.user_message}],
-            "max_tokens": DEFAULT_MAX_TOKENS,
-        });
-        // Parlato : les Claude recents refusent toute temperature non par
-        // defaut (400) ; service::temperature_for renvoie alors None.
-        if let Some(temperature) = req.temperature {
-            body["temperature"] = json!(temperature);
-        }
+        let body = request_body(req);
 
         let client = crate::transcription::cloud::http::shared_client();
 
@@ -139,5 +151,42 @@ impl LLMProvider for AnthropicProvider {
             return Err(anyhow!("reponse Anthropic sans content.text"));
         }
         Ok(EnhancementResponse { text: out })
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::enhancement::provider::ReasoningConfig;
+
+    fn request(effort: Option<&str>) -> EnhancementRequest {
+        EnhancementRequest {
+            system_prompt: "s".into(),
+            user_message: "u".into(),
+            model: "m".into(),
+            temperature: None,
+            reasoning: ReasoningConfig {
+                effort: effort.map(Into::into),
+                extra_body: None,
+            },
+            timeout: std::time::Duration::from_secs(1),
+            endpoint_override: None,
+        }
+    }
+
+    #[test]
+    fn effort_goes_in_output_config_without_thinking_or_sampling() {
+        let body = request_body(&request(Some("low")));
+        assert_eq!(body["output_config"]["effort"], "low");
+        for key in ["thinking", "temperature", "top_p", "top_k", "reasoning_effort"] {
+            assert!(body.get(key).is_none(), "{key}");
+        }
+    }
+
+    #[test]
+    fn no_effort_leaves_the_body_as_before() {
+        let body = request_body(&request(None));
+        assert!(body.get("output_config").is_none());
+        assert!(body.get("thinking").is_none());
     }
 }
