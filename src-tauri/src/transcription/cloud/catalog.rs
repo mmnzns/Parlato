@@ -306,8 +306,8 @@ pub const CLOUD_MODELS: &[CloudModelInfo] = &[
     // Soniox
     CloudModelInfo {
         provider_id: "soniox",
-        model_id: "stt-async-v5",
-        display_name: "Soniox V5 Async",
+        model_id: "stt-async-v6",
+        display_name: "Soniox V6 Async",
         supports_batch: true,
         supports_streaming: false,
         multilingual: true,
@@ -318,8 +318,8 @@ pub const CLOUD_MODELS: &[CloudModelInfo] = &[
     },
     CloudModelInfo {
         provider_id: "soniox",
-        model_id: "stt-rt-v5",
-        display_name: "Soniox V5 Realtime",
+        model_id: "stt-rt-v6",
+        display_name: "Soniox V6 Realtime",
         supports_batch: false,
         supports_streaming: true,
         multilingual: true,
@@ -456,8 +456,9 @@ pub fn legacy_cloud_model_successor(provider_id: &str, model_id: &str) -> Option
             "universal-3-pro" | "u3-rt-pro" | "universal-streaming" | "universal-streaming-english"
             | "universal-streaming-multilingual",
         ) => Some("universal-3-5-pro"),
-        ("soniox", "stt-async-v4") => Some("stt-async-v5"),
-        ("soniox", "stt-rt-v4") => Some("stt-rt-v5"),
+        // Soniox v6 remplace v5 (retire le 2027-02-01), meme API.
+        ("soniox", "stt-async-v4" | "stt-async-v5") => Some("stt-async-v6"),
+        ("soniox", "stt-rt-v4" | "stt-rt-v5") => Some("stt-rt-v6"),
         ("cartesia", "ink-whisper") => Some("ink-2"),
         // Parla < 0.6.2 (VoiceInk 2.20 : Grok Voice Transcribe 2.0).
         ("xai", "grok-stt") => Some("grok-voice-transcribe-2.0"),
@@ -566,7 +567,7 @@ mod tests {
             !streaming.is_empty(),
             "au moins un modele streaming doit etre catalogue"
         );
-        // Elevenlabs v2 realtime, deepgram nova-3, soniox stt-rt-v4 sont des
+        // Elevenlabs v2 realtime, deepgram nova-3, soniox stt-rt-v6 sont des
         // streaming exemplaires - au moins un parmi deepgram/elevenlabs doit
         // figurer.
         let has_deepgram_or_elevenlabs = streaming
@@ -598,6 +599,8 @@ mod catalog_tests {
             ("assemblyai", "universal-streaming"),
             ("soniox", "stt-async-v4"),
             ("soniox", "stt-rt-v4"),
+            ("soniox", "stt-async-v5"),
+            ("soniox", "stt-rt-v5"),
             ("cartesia", "ink-whisper"),
             ("xai", "grok-stt"),
             ("gemini", "gemini-2.5-flash"),

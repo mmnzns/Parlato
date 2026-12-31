@@ -18,18 +18,13 @@ pub struct OpenAIProvider;
 // d'apres developers.openai.com/api/docs/models (2026-09). 2026-10-15 :
 // gpt-5.4-nano (arret 2027-04-01) et gpt-4.1 (deprecie) retires de la
 // liste ; un choix deja enregistre reste utilisable (champ "autre modele").
+// 2026-12-30 : 6.2 Sol et 6.3 Astra ajoutes ; les anciens GPT-6 et GPT-5.x
+// sortent de la liste (un choix deja enregistre reste utilisable).
 const MODELS: &[&str] = &[
     "gpt-6-luna",
-    "gpt-6-sol",
-    "gpt-6.1-sol",
     "gpt-6.1-terra",
-    "gpt-6-astra",
-    "gpt-5.6-luna",
-    "gpt-5.6-terra",
-    "gpt-5.6-sol",
-    "gpt-5.5",
-    "gpt-5.4",
-    "gpt-5.4-mini",
+    "gpt-6.2-sol",
+    "gpt-6.3-astra",
 ];
 
 #[async_trait]

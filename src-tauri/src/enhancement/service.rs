@@ -204,7 +204,8 @@ pub fn should_skip_short(app: &AppHandle, text: &str) -> bool {
 ///    recents repondent 400 a toute temperature non par defaut.
 ///  - GPT-6 : la temperature n'est admise qu'avec reasoning "none". Seuls
 ///    gpt-6-sol / gpt-6-luna en direct recoivent "none" (reasoning_for) ;
-///    Astra, 6.1 Sol et tout GPT-6 via OpenRouter n'en envoient donc pas.
+///    les Astra, les autres Sol et tout GPT-6 via OpenRouter n'en envoient
+///    donc pas.
 fn temperature_for(model: &str) -> Option<f32> {
     if model.contains("claude-") {
         return None;
@@ -238,6 +239,9 @@ fn temperature_for(model: &str) -> Option<f32> {
 ///  - OpenAI gpt-6-sol / gpt-6-luna : "none" ; gpt-6-astra et gpt-6.1-sol
 ///    n'acceptent ni "none" ni "minimal" -> "low".
 ///  - Gemini 3.8 Flash : comme 3.7, pas de "minimal" -> "low".
+///  - OpenAI gpt-6.2-sol et gpt-6.3-astra : pas de "none" -> "low".
+///  - Gemini Helium : "minimal".
+///  - Claude Sonnet 5.6 / Opus 5.6 : "low" (envoye en output_config.effort).
 ///  - Cerebras qwen-3.8-27b et Groq qwen/qwen3.8-27b : "none" (reasoning
 ///    desactive). zai-glm-4.7 (Cerebras) est deprecie et retire.
 fn reasoning_for(provider_id: &str, model: &str) -> ReasoningConfig {
@@ -251,7 +255,7 @@ fn reasoning_for(provider_id: &str, model: &str) -> ReasoningConfig {
         ) => {
             cfg.effort = Some("none".into());
         }
-        ("openai", "gpt-6-astra" | "gpt-6.1-sol") => {
+        ("openai", "gpt-6-astra" | "gpt-6.1-sol" | "gpt-6.2-sol" | "gpt-6.3-astra") => {
             cfg.effort = Some("low".into());
         }
         (
@@ -263,10 +267,14 @@ fn reasoning_for(provider_id: &str, model: &str) -> ReasoningConfig {
         }
         (
             "gemini",
-            "gemini-3.6-flash" | "gemini-3.5-flash-lite" | "gemini-3.5-flash"
+            "gemini-helium" | "gemini-3.6-flash" | "gemini-3.5-flash-lite" | "gemini-3.5-flash"
             | "gemini-3.1-flash-lite",
         ) => {
             cfg.effort = Some("minimal".into());
+        }
+        // Thinking toujours actif sur ces deux-la : "low" pour rester rapide.
+        ("anthropic", "claude-sonnet-5-6" | "claude-opus-5-6") => {
+            cfg.effort = Some("low".into());
         }
         ("cerebras", "gpt-oss-120b") => {
             cfg.effort = Some("low".into());
@@ -576,7 +584,7 @@ mod tests {
             assert_eq!(temperature_for(m), Some(1.0), "{m}");
             assert_eq!(reasoning_for("openai", m).effort, Some("none".into()), "{m}");
         }
-        for m in ["gpt-6-astra", "gpt-6.1-sol"] {
+        for m in ["gpt-6-astra", "gpt-6.1-sol", "gpt-6.2-sol", "gpt-6.3-astra"] {
             assert_eq!(temperature_for(m), None, "{m}");
             assert_eq!(reasoning_for("openai", m).effort, Some("low".into()), "{m}");
         }
@@ -620,6 +628,17 @@ mod tests {
     }
 
     #[test]
+    fn reasoning_for_claude_5_6() {
+        for m in ["claude-sonnet-5-6", "claude-opus-5-6"] {
+            assert_eq!(reasoning_for("anthropic", m).effort, Some("low".into()), "{m}");
+            assert_eq!(temperature_for(m), None, "{m}");
+        }
+        for m in ["claude-haiku-5-5", "claude-fable-5-2", "claude-sonnet-5-5"] {
+            assert_eq!(reasoning_for("anthropic", m).effort, None, "{m}");
+        }
+    }
+
+    #[test]
     fn reasoning_for_gemini_flash() {
         // 3.8 / 3.7 Flash et 3.1 Pro Preview ne supportent pas "minimal" -> "low".
         assert_eq!(
@@ -635,6 +654,7 @@ mod tests {
             Some("low".into())
         );
         for m in [
+            "gemini-helium",
             "gemini-3.6-flash",
             "gemini-3.5-flash-lite",
             "gemini-3.5-flash",
